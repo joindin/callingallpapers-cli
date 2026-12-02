@@ -1,7 +1,6 @@
 <?php
-
 /**
- * Copyright (c) Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -20,65 +19,49 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright Andreas Heigl
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @since     29.07.2016
- * @link      http://github.com/heiglandreas/callingallpapers
  */
 
 namespace Callingallpapers\Parser\PapercallIo;
 
 use Callingallpapers\Parser\ParserInterface;
 use Callingallpapers\Writer\WriterInterface;
-use IvoPetkov\HTML5DOMDocument as DOMDocument;
-use DOMXPath;
 
 class PapercallIoParser implements ParserInterface
 {
     const SOURCE = 'papercallio';
 
-    private $uri = 'https://www.papercall.io/events?open-cfps=true&page=%1$s';
+    private string $uri = 'https://www.papercall.io/events?open-cfps=true&page=%1$s';
 
-    private $parser;
-
-    public function __construct(EventParser $parser)
+    public function __construct(private EventParser $parser)
     {
-        $this->parser = $parser;
     }
 
-    public function setStartUrl(string $uri)
+    public function setStartUrl(string $uri): void
     {
         $this->uri = $uri;
     }
 
-    public function parse(WriterInterface $writer)
+    public function parse(WriterInterface $writer): void
     {
         $i = 0;
 
         $pages = null;
 
         do {
-            $dom = new DOMDocument('1.0', 'UTF-8');
-            libxml_use_internal_errors(true);
             $uri = sprintf($this->uri, $i+1);
-            $dom->loadHTMLFile($uri);
-            libxml_use_internal_errors(false);
-            $dom->preserveWhiteSpace = false;
-            $xpath = new DOMXPath($dom);
+            $dom = Xhtml::load($uri);
+            $xpath = Xhtml::xpath($dom);
 
             if (null === $pages) {
-                $p = $xpath->query("//ul[contains(@class,'pagination')]/li");
+                $p = $xpath->query("//h:ul[contains(@class,'pagination')]/h:li");
                 $pages = $p->length - 2;
             }
 
-            $nodes = $xpath->query("//div[contains(@class,'main')]/div[@class='container'][last()]//div[contains(@class,'event-list-detail')]");
+            $nodes = $xpath->query("//h:div[contains(@class,'main')]/h:div[@class='container'][last()]//h:div[contains(@class,'event-list-detail')]");
             if ($nodes->length < 1) {
                 continue;
             }
 
-            /** @var DOMNode $node */
             foreach ($nodes as $node) {
                 try {
                     $writer->write($this->parser->parseEvent($node), self::SOURCE);
@@ -87,7 +70,5 @@ class PapercallIoParser implements ParserInterface
                 }
             }
         } while (++$i < $pages);
-
-        return true;
     }
 }

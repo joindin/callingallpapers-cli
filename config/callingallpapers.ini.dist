@@ -1,4 +1,4 @@
-; Copyright (c) 2015-2016 Andreas Heigl<andreas@heigl.org>
+; Copyright (c) The callingallpapers.com Developer Team
 ;
 ; Permission is hereby granted, free of charge, to any person obtaining a copy
 ; of this software and associated documentation files (the "Software"), to deal
@@ -20,33 +20,31 @@
 ;
 ; Configuration
 ;
-; What writer shall be used
-writer = "\Callingallpapers\Writer\ApiCfpWriter"
+; Each setting can also be set as the environment variable named above it,
+; which wins over this file.
 ;
 ; Where shall we write the events to?
-event_api_url = "http://api.callingallpapers.com/v1/cfp"
+; CAP_EVENT_API_URL
+event_api_url = "https://api.callingallpapers.com/v1/cfp"
 ;
 ; What Private API-Token shall we use to write to the API?
+; CAP_EVENT_API_TOKEN
 event_api_token = "";
 ;
 ; TimezoneDB-Access-informations: see https://timezonedb.com/register
+; CAP_TIMEZONEDB_TOKEN
 timezonedb_token = ""
 ;
-; Twitter-Access Informations: see https://apps.twitter.com/app/new
-twitter.consumer_key =  ""
-twitter.consumer_secret = ""
-twitter.token = ""
-twitter.token_secret = ""
-;
 ; GitHub-Access Informations: see https://github.com/settings/tokens
+; CAP_GITHUB_TOKEN
 github.token = ""
 ;
 ; Access-Credentials and info for toting to a mastodon account
-mastodon.name = "cfp"
-mastodon.instance = "social.callingallpapers.com"
-mastodon.clientId = ""
-mastodon.clientSecret = ""
+; CAP_MASTODON_INSTANCE
+mastodon.instance = "https://social.callingallpapers.com"
+; CAP_MASTODON_TOKEN
 mastodon.token = ""
 ;
 ; Sessionize
+; CAP_SESSIONIZE_API_KEY
 sessionize.apiKey = ""

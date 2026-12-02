@@ -1,65 +1,62 @@
 <?php
-
-/*
- * Copyright (c) Andreas Heigl<andreas@heigl.org
+/**
+ * Copyright (c) The callingallpapers.com Developer Team
  *
- * Licensed under the MIT License. See LICENSE.md file in the project root
- * for full license information.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
  */
 
 namespace Callingallpapers\Subcommands\SessionizeApi\Parser;
 
-use Callingallpapers\Entity\CfpList;
 use Callingallpapers\Parser\ParserInterface;
 use Callingallpapers\Service\ConfigService;
 use Callingallpapers\Writer\WriterInterface;
-use DOMDocument;
-use DOMElement;
-use DOMXPath;
 use GuzzleHttp\Client;
 use function json_decode;
 
 class Sessionize implements ParserInterface
 {
-    private $parser;
-
-    private $client;
-
-    private $configService;
-
-    public function __construct(EntryParser $parser, Client $client, ConfigService $configService)
-    {
-        $this->parser = $parser;
-        $this->client = $client;
-        $this->configService = $configService;
+    public function __construct(
+        private EntryParser $parser,
+        private Client $client,
+        private ConfigService $configService
+    ) {
     }
 
-    /**
-     * @param WriterInterface $output
-     *
-     * @return CfpList
-     */
-    public function parse(WriterInterface $writer)
+    public function parse(WriterInterface $writer): void
     {
         $uri = 'https://sessionize.com/api/universal/open-cfps';
 
         $response = $this->client->get($uri, [
             'headers' => [
-                'X-API-KEY' => $this->configService->getConfiguration()['sessionize.apiKey'],
+                'X-API-KEY' => $this->configService->get('sessionize.apiKey'),
             ],
         ]);
 
         $events = json_decode($response->getBody()->getContents(), true);
-
-        $cfpList = new CfpList();
 
         /**
          * @var array<array{
          *      eventId: int,
          *      name: string,
          *      organizer: string,
-         *      website: string,
-         *      cfpLink: string,
+         *      website?: string,
+         *      cfpLink?: string,
          *      isTest: boolean,
          *      isOnline: boolean,
          *      isUserGroup: boolean,
@@ -69,14 +66,14 @@ class Sessionize implements ParserInterface
          *          travel: boolean
          *      },
          *      eventDates: array{
-         *          start: datestring,
-         *          end: datestring
+         *          start: string,
+         *          end: string
          *      },
          *      cfpDates: array{
-         *          startUtc: datetimestringZ,
-         *          endUtc: datetimestringZ,
-         *          start: datetimestring,
-         *          end: datetimestring
+         *          startUtc: string,
+         *          endUtc: string,
+         *          start: string,
+         *          end: string
          *      },
          *      timezone: array{
          *          iana: string,
@@ -87,7 +84,7 @@ class Sessionize implements ParserInterface
          *          city: string,
          *          state: string,
          *          country: string,
-         *          coordinates: latlonstring
+         *          coordinates: string
          *      },
          *      links: array{
          *          twitter: string,
@@ -121,12 +118,9 @@ class Sessionize implements ParserInterface
             try {
                 $cfp = $this->parser->parse($event);
                 $writer->write($cfp, 'Sessionize');
-                $cfpList->append($cfp);
             } catch (\Exception $e) {
                 error_log($e->getMessage());
             }
         }
-
-        return $cfpList;
     }
 }

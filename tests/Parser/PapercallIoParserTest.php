@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,12 +19,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright Andreas Heigl
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @since     05.07.2017
- * @link      http://github.com/heiglandreas/callingallpapers_cli
  */
 
 namespace CallingallpapersTest\Cli\Parser;
@@ -33,7 +27,6 @@ use Callingallpapers\Parser\PapercallIo\EventParser;
 use Callingallpapers\Parser\PapercallIo\PapercallIoParser;
 use Callingallpapers\Service\TimezoneService;
 use Callingallpapers\Writer\WriterInterface;
-use Mockery as M;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +45,6 @@ class PapercallIoParserTest extends TestCase
         $parser = new PapercallIoParser($eventParser);
         $parser->setStartUrl(__DIR__ . '/PapercallIo/_assets/index2.html');
 
-        self::assertTrue($parser->parse($writer));
+        $parser->parse($writer);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,42 +19,38 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright Andreas Heigl
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @since     05.07.2017
- * @link      http://github.com/heiglandreas/callingallpapers_cli
  */
 
 namespace Callingallpapers\Parser\PapercallIo;
 
-use Callingallpapers\Parser\EventDetailParserInterface;
-use IvoPetkov\HTML5DOMDocument as DOMDocument;
-use DOMNode;
-use DOMXpath;
 use Callingallpapers\Entity\Cfp;
+use Callingallpapers\Parser\EventDetailParserInterface;
 use Callingallpapers\Parser\EventParserInterface;
+use Dom\Element;
+use Dom\Node;
+use InvalidArgumentException;
 
 class EventParser implements EventParserInterface
 {
-    private $eventParser;
-
-    public function __construct(EventDetailParserInterface $eventParser)
+    public function __construct(private EventDetailParserInterface $eventParser)
     {
-        $this->eventParser = $eventParser;
     }
 
-    public function parseEvent(DOMNode $eventNode) : Cfp
+    public function parseEvent(Node $eventNode) : Cfp
     {
-        $xpath = new DOMXPath($eventNode->ownerDocument);
-        $anchor = $xpath->query('.//h3[contains(@class,"event__title")]/a[last()]', $eventNode);
-        /** @var \DOMNode $node */
-        $eventPageUrl = $anchor->item(0)->attributes->getNamedItem('href')->textContent;
+        $document = $eventNode->ownerDocument;
+        if ($document === null) {
+            throw new InvalidArgumentException('The event is not part of a document');
+        }
+        $xpath = Xhtml::xpath($document);
+        $anchor = $xpath->query('.//h:h3[contains(@class,"event__title")]/h:a[last()]', $eventNode)->item(0);
+        if (! $anchor instanceof Element) {
+            throw new InvalidArgumentException('The event has no link to its page');
+        }
+        $eventPageUrl = (string) $anchor->getAttribute('href');
 
-        $document = new DOMDocument('1.0', 'UTF-8');
-        $document->loadHTMLFile($eventPageUrl);
+        $document = Xhtml::load($eventPageUrl);
 
-        return $this->eventParser->parse($document, $eventNode, new CfP());
+        return $this->eventParser->parse($document, $eventNode, new Cfp());
     }
 }

@@ -1,10 +1,24 @@
 <?php
-
-/*
- * Copyright (c) Andreas Heigl<andreas@heigl.org
+/**
+ * Copyright (c) The callingallpapers.com Developer Team
  *
- * Licensed under the MIT License. See LICENSE.md file in the project root
- * for full license information.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
  */
 
 namespace CallingallpapersTest\Cli\Parser\ConfsTech;
@@ -18,27 +32,25 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Mockery as M;
 
 #[CoversClass(ConferenceParser::class)]
 #[UsesClass(Cfp::class)]
 #[UsesClass(Geolocation::class)]
 class ConferenceParserTest extends TestCase
 {
-    /** @var TimezoneService */
-    private $timezone;
+    private TimezoneService&Stub $timezone;
 
-    /** @var GeolocationService */
-    private $geolocation;
+    private GeolocationService&Stub $geolocation;
 
     /** @var ConferenceParser */
     private $conferenceParser;
 
     public function setup(): void
     {
-        $this->timezone = M::mock(TimezoneService::class);
-        $this->geolocation = M::mock(GeolocationService::class);
+        $this->timezone = $this->createStub(TimezoneService::class);
+        $this->geolocation = $this->createStub(GeolocationService::class);
 
         $this->conferenceParser = new ConferenceParser(
             $this->geolocation,
@@ -62,8 +74,8 @@ class ConferenceParserTest extends TestCase
             "cfpUrl"     => "https://cfp.southeastphp.com"
         ];
 
-        $this->timezone->shouldReceive('getTimezoneForLocation')->andReturn('Europe/Berlin');
-        $this->geolocation->shouldReceive('getLocationForAddress')->andReturn(new Geolocation(20, 10));
+        $this->timezone->method('getTimezoneForLocation')->willReturn('Europe/Berlin');
+        $this->geolocation->method('getLocationForAddress')->willReturn(new Geolocation(20, 10));
 
         $cfp = ($this->conferenceParser)($array);
 

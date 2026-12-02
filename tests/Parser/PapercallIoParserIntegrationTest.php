@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,12 +19,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright Andreas Heigl
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @since     05.07.2017
- * @link      http://github.com/heiglandreas/callingallpapers_cli
  */
 
 namespace CallingallpapersTest\Cli\Parser;
@@ -37,7 +31,6 @@ use Callingallpapers\Service\GeolocationService;
 use Callingallpapers\Service\TimezoneService;
 use Callingallpapers\Writer\TestCfpWriter;
 use Callingallpapers\Writer\WriterInterface;
-use Mockery as M;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -49,11 +42,11 @@ class PapercallIoParserIntegrationTest extends TestCase
     public function testThatParsingFirstPageWorks()
     {
         $this->markTestSkipped('Skipped due to current refactoring at papercall.io');
-        $loc = M::mock(GeolocationService::class);
-        $loc->shouldReceive('getLocationForAddress')->andReturn(new Geolocation(0, 0));
+        $loc = $this->createStub(GeolocationService::class);
+        $loc->method('getLocationForAddress')->willReturn(new Geolocation(0, 0));
 
-        $tz = M::mock(TimezoneService::class);
-        $tz->shouldReceive('getTimezoneForLocation')->andReturn('UTC');
+        $tz = $this->createStub(TimezoneService::class);
+        $tz->method('getTimezoneForLocation')->willReturn('UTC');
 
         $parser = (new PapercallIoParserFactory($tz, $loc))();
 

@@ -1,41 +1,37 @@
 <?php
+/**
+ * Copyright (c) The callingallpapers.com Developer Team
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
 
 declare(strict_types = 1);
 
-/**
- * Copyright Andrea Heigl <andreas@heigl.org>
- *
- * Licenses under the MIT-license. For details see the included file LICENSE.md
- */
 namespace Callingallpapers\Subcommands\SessionizeApi\Parser;
 
 use Callingallpapers\Entity\Cfp;
-use Callingallpapers\Service\ServiceContainer;
-use Callingallpapers\Service\TimezoneService;
 use DateTimeImmutable;
 use DateTimeZone;
-use DOMDocument;
-use DOMXPath;
 use Exception;
-use GuzzleHttp\Client;
-use InvalidArgumentException;
-use Throwable;
 
 class EntryParser
 {
-    private $cfp;
-
-    private $timezoneService;
-
-    private $geolocationService;
-
-    public function __construct(Cfp $cfp, ServiceContainer $container)
-    {
-        $this->cfp = $cfp;
-        $this->timezoneService = $container->getTimezoneService();
-        $this->geolocationService = $container->getGeolocationService();
-    }
-
     /**
      * @param array{
      *      eventId: int,
@@ -52,25 +48,25 @@ class EntryParser
      *          travel: boolean
      *      },
      *      eventDates: array{
-     *          start: datestring,
-     *          end: datestring
+     *          start: string,
+     *          end: string
      *      },
      *      cfpDates: array{
-     *          startUtc: datetimestringZ,
-     *          endUtc: datetimestringZ,
-     *          start: datetimestring,
-     *          end: datetimestring
+     *          startUtc: string,
+     *          endUtc: string,
+     *          start: string,
+     *          end: string
      *      },
      *      timezone: array{
      *          iana: string,
      *          windows: string
      *      },
-     *      location: array{
-     *          full: string,
-     *          city: string,
-     *          state: string,
-     *          country: string,
-     *          coordinates: latlonstring
+     *      location: null|array{
+     *          full?: string,
+     *          city?: string,
+     *          state?: string,
+     *          country?: string,
+     *          coordinates?: string|null
      *      },
      *      links: array{
      *          twitter: string,
@@ -88,10 +84,13 @@ class EntryParser
 
         try {
             $cfp->location = $event['location']['full']??'';
-            if ($event['location']['coordinates']??null !== null) {
-                $location = explode(',', $event['location']['coordinates']);
-                $cfp->latitude = $location[0];
-                $cfp->longitude = $location[1];
+            $coordinates = explode(',', $event['location']['coordinates'] ?? '');
+            if (count($coordinates) === 2
+                && is_numeric($coordinates[0])
+                && is_numeric($coordinates[1])
+            ) {
+                $cfp->latitude = (float) $coordinates[0];
+                $cfp->longitude = (float) $coordinates[1];
             }
             $cfp->timezone = $event['timezone']['iana'];
 

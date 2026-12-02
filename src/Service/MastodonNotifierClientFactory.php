@@ -1,14 +1,17 @@
 <?php
 /**
- * Copyright (c) Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -16,29 +19,39 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright Andreas Heigl
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @since     23.09.2016
- * @link      http://github.com/heiglandreas/callingallpapers
  */
 
 namespace Callingallpapers\Service;
 
-use Colorfield\Mastodon\MastodonAPI;
-use Colorfield\Mastodon\MastodonOAuth;
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\HandlerStack;
 
+/**
+ * A Guzzle client for the Mastodon REST API of the configured instance,
+ * authenticated with the account's access token.
+ */
 class MastodonNotifierClientFactory
 {
-    public static function getClient($config)
-    {
-        $name = $config['mastodon.name'];
-        $instance = $config['mastodon.instance'];
-        $oAuth = new MastodonOAuth($name, $instance);
-        $oAuth->config->setClientId($config['mastodon.clientId']);
-        $oAuth->config->setClientSecret($config['mastodon.clientSecret']);
-        $oAuth->config->setBearer($config['mastodon.token']);
-        return new MastodonAPI($oAuth->config);
+    /**
+     * @param HandlerStack<callable>|null $handler for tests; Guzzle picks
+     *                                            one when null
+     */
+    public static function getClient(
+        ConfigService $config,
+        ?HandlerStack $handler = null
+    ): ClientInterface {
+        $options = [
+            'base_uri' => $config->get('mastodon.instance'),
+            'headers' => [
+                'Accept' => 'application/json',
+                'Authorization' => 'Bearer ' . $config->get('mastodon.token'),
+            ],
+        ];
+        if ($handler !== null) {
+            $options['handler'] = $handler;
+        }
+
+        return new Client($options);
     }
 }

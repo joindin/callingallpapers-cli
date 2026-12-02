@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) 2015-2015 Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,39 +19,42 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright 2015-2015 Andreas Heigl/callingallpapers.com
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @version   0.0
- * @since     06.03.2012
- * @link      http://github.com/joindin/callingallpapers
  */
-namespace Callingallpapers\Parser\PapercallIo;
 
-class OpeningDate
+declare(strict_types=1);
+
+namespace CallingallpapersTest\Cli\Parser\PapercallIo;
+
+use Callingallpapers\Parser\PapercallIo\Xhtml;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Xhtml::class)]
+final class XhtmlTest extends TestCase
 {
-    protected $timezone;
-
-    public function __construct($timezone = 'UTC')
+    public function testLoadReadsTheFileAsUtf8(): void
     {
-        $this->timezone = new \DateTimezone($timezone);
+        $document = Xhtml::load(__DIR__ . '/_assets/conf2.html');
+
+        self::assertSame('UTF-8', $document->charset);
+        self::assertStringContainsString(
+            'we’re calling it',
+            $document->body?->textContent ?? ''
+        );
     }
 
-    public function parse($dom, $xpath)
+    public function testXpathFindsElementsWithThePrefix(): void
     {
-        $timezone = $this->timezone;
-        if ($cfp->timezone) {
-            $timezone = new DateTimeZone($cfp->timezone);
-        }
+        $document = Xhtml::load(__DIR__ . '/_assets/conf2.html');
 
-        $openingDate = $xpath->query("//span[text()='Openend on:']/following-sibling::strong");
-        if (! $openingDate || $openingDate->length == 0) {
-            throw new \UnexpectedValueException('No CfP-Open Date found');
-        }
+        $titles = Xhtml::xpath($document)->query(
+            "//h:h1[contains(@class, 'subheader__title')]"
+        );
 
-        $openingDate = $openingDate->item(0)->textContent;
-
-        return new \DateTime($openingDate, $timezone);
+        self::assertSame(1, $titles->length);
+        self::assertSame(
+            'React London 2017',
+            trim($titles->item(0)->textContent ?? '')
+        );
     }
 }
