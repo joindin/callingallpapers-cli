@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) 2015-2015 Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,46 +19,43 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright 2015-2015 Andreas Heigl/callingallpapers.com
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @version   0.0
- * @since     06.03.2012
- * @link      http://github.com/joindin/callingallpapers
  */
+
 namespace Callingallpapers\Parser\PapercallIo;
 
 use Callingallpapers\Entity\Cfp;
 use Callingallpapers\Parser\EventDetailParserInterface;
 use DateTimeImmutable;
-use DOMDocument;
-use DOMNode;
-use DOMXPath;
+use DateTimeZone;
+use Dom\HTMLDocument;
+use Dom\Node;
 use InvalidArgumentException;
 
 class ClosingDate implements EventDetailParserInterface
 {
-    protected $timezone;
+    protected DateTimeZone $timezone;
 
-    public function __construct($timezone = 'UTC')
+    public function __construct(string $timezone = 'UTC')
     {
-        $this->timezone = new \DateTimezone($timezone);
+        $this->timezone = new DateTimeZone($timezone);
     }
 
-    public function parse(DOMDocument $dom, DOMNode $node, Cfp $cfp) : Cfp
+    public function parse(HTMLDocument $dom, Node $node, Cfp $cfp) : Cfp
     {
         $timezone = $this->timezone;
         if ($cfp->timezone) {
-            $timezone = new \DateTimeZone($cfp->timezone);
+            $timezone = new DateTimeZone($cfp->timezone);
         }
-        $xpath = new DOMXPath($node->ownerDocument);
-        $closingDate = $xpath->query(".//time/@datetime", $node);
-        if (! $closingDate || $closingDate->length == 0) {
+        $document = $node->ownerDocument;
+        if ($document === null) {
+            throw new InvalidArgumentException('The CfP does not seem to have a closing date');
+        }
+        $closingDate = Xhtml::xpath($document)->query(".//h:time/@datetime", $node);
+        if ($closingDate->length == 0) {
             throw new InvalidArgumentException('The CfP does not seem to have a closing date');
         }
 
-        $closingDate = $closingDate->item(0)->textContent;
+        $closingDate = (string) $closingDate->item(0)?->textContent;
 
         $cfp->dateEnd = new DateTimeImmutable($closingDate);
         $cfp->dateEnd = $cfp->dateEnd->setTimezone($timezone);

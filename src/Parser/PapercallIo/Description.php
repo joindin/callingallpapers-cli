@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) 2015-2015 Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,42 +19,31 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright 2015-2015 Andreas Heigl/callingallpapers.com
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @version   0.0
- * @since     06.03.2012
- * @link      http://github.com/joindin/callingallpapers
  */
+
 namespace Callingallpapers\Parser\PapercallIo;
 
 use Callingallpapers\Entity\Cfp;
 use Callingallpapers\Parser\EventDetailParserInterface;
-use DOMDocument;
-use DOMNode;
-use DOMXPath;
+use Dom\HTMLDocument;
+use Dom\Node;
 
 class Description implements EventDetailParserInterface
 {
 
-    public function parse(DOMDocument $dom, DOMNode $node, Cfp $cfp) : Cfp
+    public function parse(HTMLDocument $dom, Node $node, Cfp $cfp) : Cfp
     {
-        $xpath = new DOMXPath($dom);
-        $result = $xpath->query('//time/../../..//div[contains(@class, "markdown")]');
-        if ($result->length < 1) {
-            return $cfp;
-        }
+        $xpath = Xhtml::xpath($dom);
+        $result = $xpath->query('//h:time/../../..//h:div[contains(@class, "markdown")]');
+        $result = $result->item(0)?->childNodes;
 
-        $result = $result->item(0)->childNodes;
-
-        if ($result->length <= 0) {
+        if ($result === null || $result->length <= 0) {
             return $cfp;
         }
 
         $text = [];
-        foreach ($result as $node) {
-            $text[] = $dom->saveXML($node);
+        foreach ($result as $child) {
+            $text[] = $dom->saveHtml($child);
         }
 
         $cfp->description = trim(implode('', $text));

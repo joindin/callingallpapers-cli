@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,25 +19,19 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright Andreas Heigl
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @since     07.07.2017
- * @link      http://github.com/heiglandreas/callingallpapers_cli
  */
 
 namespace CallingallpapersTest\Cli\Parser\PapercallIo;
 
 use Callingallpapers\Entity\Cfp;
 use Callingallpapers\Parser\PapercallIo\ClosingDate;
-use IvoPetkov\HTML5DOMDocument as DOMDocument;
-use DOMXPath;
+use Callingallpapers\Parser\PapercallIo\Xhtml;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ClosingDate::class)]
+#[UsesClass(Xhtml::class)]
 #[UsesClass(Cfp::class)]
 class ClosingDateTest extends TestCase
 {
@@ -50,16 +44,12 @@ class ClosingDateTest extends TestCase
     public function testThatDateIsParsedCorrectlyFromNode()
     {
         $parser = new ClosingDate();
-
-        $dom = new DOMDocument();
         $cfp = new Cfp();
 
-        $dom->loadHTMLFile(__DIR__ . '/_assets/conf2.html', LIBXML_HTML_NODEFDTD & LIBXML_HTML_NOIMPLIED);
-
-        $dom1 = new DOMDocument();
-        $dom1->loadHTMLFile(__DIR__ . '/_assets/index.html', LIBXML_HTML_NODEFDTD & LIBXML_HTML_NOIMPLIED);
-        $xpath = new DOMXPath($dom1);
-        $nodes = $xpath->query("//div[contains(@class,'main')]/div[@class='container'][2]//div[@class='box']");
+        $dom = Xhtml::load(__DIR__ . '/_assets/conf2.html');
+        $dom1 = Xhtml::load(__DIR__ . '/_assets/index.html');
+        $xpath = Xhtml::xpath($dom1);
+        $nodes = $xpath->query("//h:div[contains(@class,'main')]/h:div[@class='container'][2]//h:div[@class='box']");
         $node = $nodes[0];
 
         $newcfp = $parser->parse($dom, $node, $cfp);

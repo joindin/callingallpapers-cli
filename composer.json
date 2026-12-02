@@ -12,7 +12,6 @@
   ],
   "support": {
     "email": "support@callingallpapers.com",
-    "irc": "irc://irc.freenode.org/joindin",
     "issues": "https://github.com/joindin/callingallpapers-cli/issues",
     "source": "https://github.com/joindin/callingallpapers-cli"
   },
@@ -25,16 +24,13 @@
   "homepage": "https://callingallpapers.com",
   "license": "MIT",
   "require": {
-    "php": "^8.3",
+    "php": "^8.6",
     "ext-dom": "*",
     "ext-json": "*",
     "ext-libxml": "*",
-    "colorfield/mastodon-api": "^0.1.5",
-    "guzzlehttp/guzzle": "^7",
-    "guzzlehttp/oauth-subscriber": "^0.8",
-    "ivopetkov/html5-dom-document-php": "^2",
-    "org_heigl/trait-iterator": "^1.0",
-    "symfony/console": "^v7.0"
+    "ext-mbstring": "*",
+    "guzzlehttp/guzzle": "^8.6",
+    "symfony/console": "^8.2"
   },
   "autoload": {
     "psr-4": {
@@ -46,17 +42,18 @@
       "CallingallpapersTest\\Cli\\": "tests/"
     }
   },
-  "require-dev": {
-    "mockery/mockery": "^1.2",
-    "phpunit/phpunit": "^12",
-    "squizlabs/php_codesniffer": "^4.0"
-  },
   "config": {
     "sort-packages": true
   },
   "scripts": {
-    "test": "vendor/bin/phpunit",
-    "cs": "vendor/bin/phpcs",
-    "csfix": "vendor/bin/phpcbf"
+    "tools-install": [
+      "@composer install --working-dir=.tools/phpcs",
+      "@composer install --working-dir=.tools/phpstan",
+      "@composer install --working-dir=.tools/phpunit"
+    ],
+    "cs": ".tools/phpcs/vendor/bin/phpcs",
+    "cs-fix": ".tools/phpcs/vendor/bin/phpcbf",
+    "analyse": ".tools/phpstan/vendor/bin/phpstan analyse",
+    "test": ".tools/phpunit/vendor/bin/phpunit"
   }
 }

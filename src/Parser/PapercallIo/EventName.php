@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) 2015-2015 Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,36 +19,28 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright 2015-2015 Andreas Heigl/callingallpapers.com
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @version   0.0
- * @since     06.03.2012
- * @link      http://github.com/joindin/callingallpapers
  */
+
 namespace Callingallpapers\Parser\PapercallIo;
 
-use Callingallpapers\Api\PersistenceLayer\CfpPersistenceLayer;
 use Callingallpapers\Entity\Cfp;
 use Callingallpapers\Parser\EventDetailParserInterface;
-use DOMDocument;
-use DOMNode;
-use DOMXPath;
+use Dom\HTMLDocument;
+use Dom\Node;
 
 class EventName implements EventDetailParserInterface
 {
 
-    public function parse(DOMDocument $dom, DOMNode $node, Cfp $cfp) : Cfp
+    public function parse(HTMLDocument $dom, Node $node, Cfp $cfp) : Cfp
     {
-        $xpath = new DOMXPath($dom);
-        $titlePath = $xpath->query("//h1[contains(@class, 'subheader__title')]");
+        $xpath = Xhtml::xpath($dom);
+        $titlePath = $xpath->query("//h:h1[contains(@class, 'subheader__title')]");
 
-        if (! $titlePath || $titlePath->length == 0) {
+        if ($titlePath->length == 0) {
             throw new \InvalidArgumentException('The CfP does not seem to have an eventname');
         }
 
-        $cfp->conferenceName = trim($titlePath->item(0)->textContent);
+        $cfp->conferenceName = trim((string) $titlePath->item(0)?->textContent);
 
         return $cfp;
     }

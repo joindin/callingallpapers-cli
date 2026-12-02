@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,12 +19,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright Andreas Heigl
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @since     28.08.2017
- * @link      http://github.com/heiglandreas/callingallpapers
  */
 
 namespace Callingallpapers\Parser;
@@ -32,26 +26,18 @@ namespace Callingallpapers\Parser;
 use Callingallpapers\Entity\Cfp;
 use Callingallpapers\Service\GeolocationService as LocationService;
 use Callingallpapers\Service\TimezoneService;
-use DateTimeZone;
-use DOMDocument;
-use DOMNode;
+use Dom\HTMLDocument;
+use Dom\Node;
 
 class TimezoneFromLocationFetcher implements EventDetailParserInterface
 {
-    private $timezoneService;
-
-    private $locationService;
-
     public function __construct(
-        TimezoneService $timezoneService,
-        LocationService $locationService
+        private TimezoneService $timezoneService,
+        private LocationService $locationService
     ) {
-    
-        $this->timezoneService = $timezoneService;
-        $this->locationService = $locationService;
     }
 
-    public function parse(DOMDocument $dom, DOMNode $node, Cfp $cfp) : Cfp
+    public function parse(HTMLDocument $dom, Node $node, Cfp $cfp) : Cfp
     {
         $location = $this->locationService->getLocationForAddress($cfp->location);
         $cfp->longitude = $location->getLongitude();

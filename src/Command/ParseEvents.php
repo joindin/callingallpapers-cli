@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) 2015-2016 Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,14 +19,8 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright 2015-2016 Andreas Heigl/callingallpapers.com
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @version   0.0
- * @since     01.12.2015
- * @link      http://github.com/heiglandreas/callingallpapers-cli
  */
+
 namespace Callingallpapers\Command;
 
 use Callingallpapers\CfpFilter\FilterList;
@@ -38,6 +32,7 @@ use Callingallpapers\Parser\ConfsTechParser;
 use Callingallpapers\Parser\JoindinCfpParser;
 use Callingallpapers\Parser\Lanyrd\LanyrdCfpParser;
 use Callingallpapers\Parser\PapercallIo\PapercallIoParserFactory;
+use Callingallpapers\Service\ConfigService;
 use Callingallpapers\Service\ConfsTechParserFactory;
 use Callingallpapers\Service\GeolocationService;
 use Callingallpapers\Service\TimezoneService;
@@ -46,26 +41,19 @@ use GuzzleHttp\Client;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Formatter\OutputFormatterStyle;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class ParseEvents extends Command
 {
-    protected function configure()
+    protected function configure(): void
     {
         $this->setName("parseCfPs")
              ->setDescription("Retrieve CfPs and parse them")
-             ->setDefinition(array(
-                 new InputOption('start', 's', InputOption::VALUE_OPTIONAL, 'What should be the first date to be taken into account?', ''),
-             ))
              ->setHelp(<<<EOT
 Get details about CfPs from different sources
 
 Usage:
 
-<info>callingallpapers parseCfPs 2015-02-23<env></info>
-
-If you ommit the date the current date will be used instead
 <info>callingallpapers parseCfPs<env></info>
 EOT
              );
@@ -76,20 +64,14 @@ EOT
         $header_style = new OutputFormatterStyle('white', 'green', array('bold'));
         $output->getFormatter()->setStyle('header', $header_style);
 
-        $start = new \DateTime($input->getOption('start'));
-
-        if (! $start instanceof \DateTime) {
-            throw new \InvalidArgumentException('The given date could not be parsed');
-        }
-
         $client = new Client([
             'headers' => [
                 'Accept' => 'application/json',
             ],
         ]);
 
-        $config = parse_ini_file(__DIR__ . '/../../config/callingallpapers.ini');
-        $writer = new ApiCfpWriter($config['event_api_url'], $config['event_api_token'], $client);
+        $config = ConfigService::fromEnvironment();
+        $writer = new ApiCfpWriter($config->get('event_api_url'), $config->get('event_api_token'), $client);
         $writer->setOutput($output);
 
         // Set CfP-Filters
@@ -98,7 +80,7 @@ EOT
         $filter->add(new StripParamsFromUri(['conferenceUri']));
         $writer->setFilter($filter);
 
-        $timezoneService = new TimezoneService($client, $config['timezonedb_token']);
+        $timezoneService = new TimezoneService($client, $config->get('timezonedb_token'));
 
         $geolocationService = new GeolocationService($client);
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (c) 2015-2016 Andreas Heigl<andreas@heigl.org>
+ * Copyright (c) The callingallpapers.com Developer Team
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -19,14 +19,8 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * @author    Andreas Heigl<andreas@heigl.org>
- * @copyright 2015-2016 Andreas Heigl/callingallpapers.com
- * @license   http://www.opensource.org/licenses/mit-license.php MIT-License
- * @version   0.0
- * @since     01.12.2015
- * @link      http://github.com/heiglandreas/callingallpapers-cli
  */
+
 namespace Callingallpapers\Entity;
 
 class Cfp
@@ -49,7 +43,7 @@ class Cfp
     /** @var string  */
     public $description = '';
 
-    /** @var array  */
+    /** @var list<string> */
     public $tags = array();
 
     /** @var string  */
@@ -84,7 +78,8 @@ class Cfp
         $this->eventEndDate   = new \DateTimeImmutable('@0');
     }
 
-    public function toArray()
+    /** @return array<string, mixed> */
+    public function toArray(): array
     {
         return array(
             'name'           => $this->conferenceName,
@@ -103,7 +98,7 @@ class Cfp
         );
     }
 
-    public function addTag($tag)
+    public function addTag(string $tag): void
     {
         if (! in_array($tag, $this->tags)) {
             $this->tags[] = $tag;
